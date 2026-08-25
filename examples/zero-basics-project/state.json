@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "skillVersion": "pres-1.0.0",
+  "phase": "review",
+  "currentLesson": "lesson-01-project-map",
+  "abilities": {
+    "project-map": {
+      "status": "mastered",
+      "mastery": 85,
+      "lastReviewedAt": "2026-07-12T08:00:00Z"
+    },
+    "entry-point": {
+      "status": "review",
+      "mastery": 45,
+      "lastReviewedAt": "2026-07-12T08:10:00Z"
+    }
+  },
+  "blockers": ["还不能说出程序从哪里启动"],
+  "nextAction": "复习入口文件并完成一题调用链练习",
+  "artifacts": {
+    "root": "<project-parent>/PRES-learning/<project-name>/",
+    "files": ["COURSE-PLAN.md", "LEARNING-RECORDS/0001-lesson-01.md"],
+    "checksums": {}
+  },
+  "updatedAt": "2026-07-12T08:10:00Z"
+}

@@ -1,0 +1,622 @@
+<!--
+  PRES Project Visualization Template — Apple-inspired glassmorphism design.
+  ALL placeholder markers and JS logic preserved. Only visual design changed.
+  To use: search for __PLACEHOLDER__ markers and replace with project data.
+  The getAnalogy/getConsequence/getWhen functions MUST be customized per project.
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>__PROJECT_TITLE__ — 项目架构全景图</title>
+<style>
+/* ═══════════════ Reset & Design Tokens ═══════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  /* 🎨 __PROJECT_COLORS__ → MUST be replaced via SKILL.md Step 0.
+     Extract from project CSS/App.tsx/globals.css before generating HTML.
+     If project has NO CSS (CLI/backend): use neutral grays (see SKILL.md Step 0 fallback). */
+  --ink:__PROJECT_INK__;--ink-muted:__PROJECT_INK_MUTED__;--ink-subtle:__PROJECT_INK_SUBTLE__;
+  --canvas:__PROJECT_CANVAS__;--canvas-parchment:__PROJECT_PARCHMENT__;
+  --accent:__PROJECT_ACCENT__;--accent-glass:__PROJECT_ACCENT_GLASS__;--accent2:__PROJECT_ACCENT2__;
+  --divider:__PROJECT_DIVIDER__;--hairline:__PROJECT_HAIRLINE__;
+  /* Glass tokens — adjusted per accent opacity */
+  --glass-bg:__PROJECT_GLASS_BG__;--glass-bg-strong:__PROJECT_GLASS_BG_STRONG__;
+  --glass-border:rgba(255,255,255,0.5);--glass-blur:24px;
+  /* Shadows — neutral defaults, tinted per accent after color extraction */
+  --shadow-product:0 4px 24px rgba(74,48,56,0.10);
+  --shadow-card:0 1px 3px rgba(74,48,56,0.05),0 0 0 1px rgba(74,48,56,0.04);
+  --shadow-elevated:0 8px 40px rgba(74,48,56,0.14);
+  /* Radius scale */
+  --r-sm:8px;--r-md:12px;--r-lg:18px;--r-xl:24px;--r-pill:9999px;
+  /* File type colors */
+  --file-ts:#3178c6;--file-tsx:#61dafb;--file-css:#38bdf8;
+  --file-json:#f59e0b;--file-md:#8b5cf6;--file-env:#10b981;--file-other:#94a3b8;
+  --folder:#e8a888;
+  /* Layer border colors */
+  --layer-types:#f59e0b;--layer-db:#3b82f6;--layer-store:#ec4899;
+  --layer-hooks:#10b981;--layer-pages:#8b5cf6;--layer-server:#ef4444;
+}
+body{
+  font-family:'PingFang SC','Noto Sans SC','Microsoft YaHei','Segoe UI',sans-serif;
+  /* ⚠️ __PROJECT_BG__ MUST be replaced via SKILL.md Step 0 */
+  background:__PROJECT_BG_GRADIENT__;
+  color:var(--ink);min-height:100vh;line-height:1.55;
+  font-size:17px;font-weight:500;letter-spacing:0.01em;
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+}
+
+/* ═══════════════ Layout ═══════════════ */
+.app{max-width:1200px;margin:0 auto;padding:0 24px 80px}
+
+/* ═══════════════ Frosted Header ═══════════════ */
+.header{
+  position:sticky;top:0;z-index:50;
+  background:var(--glass-bg);backdrop-filter:blur(var(--glass-blur)) saturate(180%);
+  -webkit-backdrop-filter:blur(var(--glass-blur)) saturate(180%);
+  border-bottom:1px solid var(--divider);
+  padding:20px 24px;margin:0 -24px 40px;
+  text-align:center;
+}
+.header h1{
+  font-family:'Nunito','Quicksand','PingFang SC','Noto Sans SC','Microsoft YaHei',sans-serif;
+  font-size:42px;font-weight:800;line-height:1.2;letter-spacing:0.03em;
+  color:var(--ink);margin-bottom:6px;
+}
+.header p{
+  font-size:17px;font-weight:400;color:var(--ink-muted);
+  max-width:500px;margin:0 auto;line-height:1.47;
+}
+
+/* ═══════════════ Stats Bar ═══════════════ */
+.stats-bar{
+  display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:32px;
+}
+.stat{
+  background:var(--canvas);border:1px solid var(--hairline);
+  border-radius:var(--r-lg);padding:20px 28px;text-align:center;min-width:90px;
+  box-shadow:var(--shadow-card);
+  transition:transform 0.25s cubic-bezier(0.25,0.1,0.25,1),box-shadow 0.25s ease;
+  animation:cardSlideUp 0.6s cubic-bezier(0.25,0.1,0.25,1) both;
+}
+.stat:nth-child(1){animation-delay:0.05s}
+.stat:nth-child(2){animation-delay:0.1s}
+.stat:nth-child(3){animation-delay:0.15s}
+.stat:nth-child(4){animation-delay:0.2s}
+.stat:nth-child(5){animation-delay:0.25s}
+.stat:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(160,100,115,0.10)}
+.stat .num{
+  font-family:'Nunito','Quicksand','PingFang SC','Noto Sans SC',sans-serif;
+  font-size:34px;font-weight:700;line-height:1.1;color:var(--ink);
+  letter-spacing:0.02em;
+}
+.stat .label{font-size:12px;font-weight:400;color:var(--ink-muted);margin-top:4px;letter-spacing:0}
+
+/* ═══════════════ Frosted Tabs ═══════════════ */
+.tabs{
+  display:flex;gap:2px;justify-content:center;margin-bottom:32px;flex-wrap:nowrap;
+  background:var(--glass-bg);backdrop-filter:blur(var(--glass-blur)) saturate(180%);
+  -webkit-backdrop-filter:blur(var(--glass-blur)) saturate(180%);
+  border:1px solid var(--glass-border);border-radius:var(--r-pill);
+  padding:4px;box-shadow:var(--shadow-card);
+  max-width:760px;margin-left:auto;margin-right:auto;
+}
+.tab{
+  padding:10px 16px;border-radius:var(--r-pill);cursor:pointer;
+  font-size:14px;font-weight:500;color:var(--ink-muted);
+  transition:all 0.2s cubic-bezier(0.25,0.1,0.25,1);
+  border:none;background:none;letter-spacing:0.02em;
+}
+.tab:hover{color:var(--ink);background:rgba(160,100,115,0.06)}
+.tab.active{background:var(--accent);color:#fff;box-shadow:0 2px 8px rgba(200,96,122,0.25)}
+.panel{display:none}
+.panel.active{display:block;animation:fadeSlideIn 0.4s cubic-bezier(0.25,0.1,0.25,1)}
+
+/* ═══════════════ Glass Card Containers ═══════════════ */
+.tree,.flow-section,.tech-card,.layer{
+  background:var(--canvas);
+  border:1px solid var(--hairline);
+  border-radius:var(--r-xl);
+  box-shadow:var(--shadow-card);
+  animation:cardSlideUp 0.5s cubic-bezier(0.25,0.1,0.25,1) both;
+}
+
+/* ═══════════════ Tree View ═══════════════ */
+.tree{
+  padding:24px 28px;max-height:75vh;overflow-y:auto;
+  font-family:'SF Mono','Cascadia Code','Fira Code','JetBrains Mono',monospace;
+  font-size:13px;letter-spacing:0;
+}
+.tree-node{
+  cursor:pointer;user-select:none;padding:4px 8px;border-radius:6px;
+  transition:background 0.15s ease;
+}
+.tree-node:hover{background:rgba(160,100,115,0.06)}
+.tree-node .icon{margin-right:8px;display:inline-block;width:18px;text-align:center;font-size:14px}
+.tree-node .name{font-weight:500}
+.tree-node .desc{color:var(--ink-subtle);margin-left:10px;font-size:12px;font-weight:400}
+.tree-children{padding-left:24px;border-left:1px solid var(--divider);margin-left:9px}
+.tree-children.collapsed{display:none}
+.tree-toggle{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;color:var(--accent);font-weight:700;cursor:pointer;font-size:16px;border-radius:6px;transition:background 0.15s}.tree-toggle:hover{background:rgba(200,96,122,0.08)}
+.folder-icon{color:var(--folder)}
+.file-icon.ts{color:var(--file-ts)}.file-icon.tsx{color:var(--file-tsx)}
+.file-icon.css{color:var(--file-css)}.file-icon.json{color:var(--file-json)}
+.file-icon.md{color:var(--file-md)}.file-icon.env{color:var(--file-env)}
+.file-icon.other{color:var(--file-other)}
+
+/* ═══════════════ Search Input ═══════════════ */
+.search-box{
+  width:100%;padding:13px 20px;border:1px solid var(--hairline);
+  border-radius:var(--r-pill);font-size:15px;margin-bottom:20px;
+  background:var(--canvas-parchment);color:var(--ink);outline:none;
+  transition:all 0.2s ease;font-family:inherit;letter-spacing:0.02em;
+}
+.search-box:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glass);background:var(--canvas)}
+.search-box::placeholder{color:var(--ink-subtle)}
+
+/* ═══════════════ Data Flow ═══════════════ */
+.flow-container{display:flex;flex-direction:column;gap:20px}
+.flow-section{padding:32px}
+.flow-section h3{
+  font-family:'Nunito','Quicksand','PingFang SC','Noto Sans SC',sans-serif;
+  font-size:21px;font-weight:700;margin-bottom:24px;color:var(--ink);
+  display:flex;align-items:center;gap:10px;letter-spacing:0.02em;
+}
+.flow-diagram{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px;padding:16px 0}
+.flow-box{
+  background:var(--canvas);border:1px solid var(--hairline);
+  border-radius:var(--r-lg);padding:16px 24px;text-align:center;
+  min-width:120px;font-weight:700;font-size:14px;
+  transition:transform 0.2s cubic-bezier(0.25,0.1,0.25,1),box-shadow 0.2s ease;
+  letter-spacing:0.02em;
+}
+.flow-box:hover{transform:translateY(-2px);box-shadow:var(--shadow-product)}
+.flow-box.start{background:var(--accent);color:#fff;border-color:var(--accent)}
+.flow-box.end{background:var(--canvas-parchment);border-color:var(--divider);font-weight:500}
+.flow-box.ai{background:rgba(176,160,204,0.12);border-color:rgba(176,160,204,0.3);color:var(--accent2)}
+.flow-arrow{font-size:1.2rem;color:var(--ink-subtle);font-weight:400}
+.flow-arrow.down{display:block;text-align:center;margin:6px 0;font-size:1rem}
+
+/* ═══════════════ Tech Stack Grid ═══════════════ */
+.tech-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.tech-card{
+  padding:28px;cursor:default;
+  transition:transform 0.3s cubic-bezier(0.25,0.1,0.25,1),box-shadow 0.3s ease;
+}
+.tech-card:nth-child(1){animation-delay:0.05s}
+.tech-card:nth-child(2){animation-delay:0.1s}
+.tech-card:nth-child(3){animation-delay:0.15s}
+.tech-card:nth-child(4){animation-delay:0.2s}
+.tech-card:nth-child(5){animation-delay:0.25s}
+.tech-card:nth-child(6){animation-delay:0.3s}
+.tech-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-elevated)}
+.tech-card .tech-name{
+  font-family:'Nunito','Quicksand','PingFang SC','Noto Sans SC',sans-serif;
+  font-size:17px;font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:10px;
+}
+.tech-card .tech-role{font-size:14px;color:var(--ink);font-weight:500;margin-bottom:8px}
+.tech-card .tech-analogy{font-size:14px;color:var(--ink-muted);margin-bottom:4px}
+.tech-card .tech-why{font-size:13px;color:var(--accent);font-weight:500}
+.tech-badge{
+  display:inline-block;padding:4px 12px;border-radius:var(--r-pill);
+  font-size:11px;font-weight:700;letter-spacing:0;
+  text-transform:uppercase;
+}
+.badge-frontend{background:rgba(200,96,122,0.1);color:#a04060}
+.badge-backend{background:rgba(176,160,204,0.15);color:#6b5b8a}
+.badge-database{background:rgba(128,192,168,0.15);color:#3d6b5a}
+.badge-tooling{background:rgba(196,160,112,0.15);color:#8a6d40}
+.badge-ai{background:rgba(200,160,200,0.15);color:#7a5080}
+.badge-validation{background:rgba(200,96,122,0.1);color:#a04060}
+
+/* ═══════════════ Architecture Layers ═══════════════ */
+.layers{display:flex;flex-direction:column;gap:14px}
+.layer{
+  padding:28px 32px;border-left:3px solid transparent;
+  cursor:pointer;transition:all 0.25s cubic-bezier(0.25,0.1,0.25,1);
+}
+.layer:nth-child(1){animation-delay:0.05s}
+.layer:nth-child(2){animation-delay:0.15s}
+.layer:nth-child(3){animation-delay:0.2s}
+.layer:nth-child(4){animation-delay:0.25s}
+.layer:nth-child(5){animation-delay:0.3s}
+.layer:nth-child(6){animation-delay:0.35s}
+.layer:hover{transform:translateX(6px);box-shadow:var(--shadow-product)}
+.layer h3{
+  font-family:'Nunito','Quicksand','PingFang SC','Noto Sans SC',sans-serif;
+  font-size:17px;font-weight:700;margin-bottom:6px;letter-spacing:0.02em;
+}
+.layer .layer-desc{color:var(--ink-muted);font-size:14px;margin-bottom:10px;line-height:1.5}
+.layer .layer-files{display:flex;flex-wrap:wrap;gap:6px}
+.layer .file-tag{
+  background:rgba(160,100,115,0.06);border-radius:var(--r-pill);
+  padding:4px 14px;font-size:12px;color:var(--ink-muted);
+  font-family:'SF Mono',monospace;letter-spacing:0;
+}
+.layer.l-types{border-left-color:var(--layer-types)}
+.layer.l-db{border-left-color:var(--layer-db)}
+.layer.l-store{border-left-color:var(--layer-store)}
+.layer.l-hooks{border-left-color:var(--layer-hooks)}
+.layer.l-pages{border-left-color:var(--layer-pages)}
+.layer.l-server{border-left-color:var(--layer-server)}
+
+/* ═══════════════ Routes ═══════════════ */
+.routes-diagram{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px;padding:24px}
+.route-node{
+  background:var(--canvas);border:1px solid var(--hairline);
+  border-radius:var(--r-lg);padding:14px 22px;font-size:14px;font-weight:500;
+  text-align:center;transition:all 0.2s ease;
+}
+.route-node:hover{border-color:var(--accent);background:var(--accent-glass)}
+.route-node.root{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700}
+
+/* ═══════════════ Modal ═══════════════ */
+.modal-overlay{
+  display:none;position:fixed;inset:0;
+  background:rgba(74,48,56,0.32);backdrop-filter:blur(8px);
+  -webkit-backdrop-filter:blur(8px);
+  z-index:100;align-items:center;justify-content:center;
+}
+.modal-overlay.show{display:flex;animation:fadeIn 0.2s ease}
+.modal{
+  background:var(--canvas);border-radius:var(--r-xl);
+  max-width:640px;width:90%;max-height:80vh;overflow-y:auto;
+  padding:36px;box-shadow:var(--shadow-elevated);position:relative;
+  animation:modalSlideUp 0.35s cubic-bezier(0.25,0.1,0.25,1);
+}
+.modal-close{
+  position:absolute;top:16px;right:16px;
+  width:32px;height:32px;border-radius:var(--r-pill);
+  background:rgba(160,100,115,0.06);border:none;font-size:1.1rem;cursor:pointer;
+  color:var(--ink-muted);display:flex;align-items:center;justify-content:center;
+  transition:all 0.15s ease;
+}
+.modal-close:hover{background:rgba(160,100,115,0.10);color:var(--ink)}
+.modal h2{
+  font-family:'Nunito','Quicksand','PingFang SC','Noto Sans SC',sans-serif;
+  font-size:24px;font-weight:700;margin-bottom:8px;display:flex;align-items:center;gap:10px;
+  letter-spacing:0.02em;
+}
+.modal .file-path{color:var(--accent);font-family:'SF Mono',monospace;font-size:13px;margin-bottom:20px}
+.modal .file-summary{font-size:17px;color:var(--ink-muted);margin-bottom:20px;line-height:1.5}
+.modal .file-meta{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.modal .meta-item{
+  background:rgba(160,100,115,0.06);padding:6px 16px;border-radius:var(--r-pill);
+  font-size:13px;color:var(--ink-muted);
+}
+
+/* ═══════════════ Ability Tree ═══════════════ */
+.ability-tree-container{padding:24px 28px}
+.ability-category{
+  background:var(--canvas);border:1px solid var(--hairline);
+  border-radius:var(--r-lg);padding:24px 28px;margin-bottom:20px;
+  box-shadow:var(--shadow-card);
+  animation:cardSlideUp 0.5s cubic-bezier(0.25,0.1,0.25,1) both;
+}
+.ability-category:nth-child(1){animation-delay:0.05s}
+.ability-category:nth-child(2){animation-delay:0.1s}
+.ability-category:nth-child(3){animation-delay:0.15s}
+.ability-category:nth-child(4){animation-delay:0.2s}
+.ability-category:nth-child(5){animation-delay:0.25s}
+.ability-category:nth-child(6){animation-delay:0.3s}
+.ability-category:nth-child(7){animation-delay:0.35s}
+.ability-category:nth-child(8){animation-delay:0.4s}
+.ability-cat-header{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:16px;flex-wrap:wrap;gap:8px;
+}
+.ability-cat-name{
+  font-size:17px;font-weight:700;color:var(--ink);
+  letter-spacing:0.02em;
+}
+.ability-cat-stars{font-size:13px;color:var(--ink-muted);font-weight:500}
+.ability-cat-badge{
+  display:inline-block;padding:4px 14px;border-radius:var(--r-pill);
+  font-size:11px;font-weight:700;letter-spacing:0.04em;
+  background:rgba(128,192,168,0.12);color:#3d6b5a;
+}
+.ability-item{
+  display:flex;align-items:center;gap:12px;padding:10px 12px;
+  border-radius:var(--r-md);transition:background 0.15s ease;
+  margin-bottom:2px;
+}
+.ability-item:hover{background:rgba(160,100,115,0.04)}
+.ability-checkbox{
+  width:20px;height:20px;border-radius:6px;flex-shrink:0;
+  border:2px solid var(--divider);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:all 0.2s ease;font-size:12px;color:transparent;
+}
+.ability-checkbox.checked{
+  background:var(--accent);border-color:var(--accent);color:#fff;
+}
+.ability-label{
+  flex:1;font-size:14px;color:var(--ink-muted);
+  transition:color 0.2s ease;
+}
+.ability-label.done{color:var(--ink-subtle);text-decoration:line-through}
+.ability-progress{
+  display:flex;align-items:center;gap:6px;
+  font-family:'SF Mono',monospace;font-size:11px;color:var(--ink-subtle);
+  flex-shrink:0;
+}
+.ability-bar{
+  width:80px;height:6px;border-radius:3px;
+  background:rgba(74,48,56,0.06);overflow:hidden;
+}
+.ability-bar-fill{
+  height:100%;border-radius:3px;
+  background:linear-gradient(90deg,var(--accent),rgba(200,96,122,0.6));
+  transition:width 0.4s cubic-bezier(0.25,0.1,0.25,1);
+}
+
+/* ═══════════════ Animations ═══════════════ */
+@keyframes cardSlideUp{
+  from{opacity:0;transform:translateY(24px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@keyframes fadeSlideIn{
+  from{opacity:0;transform:translateY(8px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@keyframes fadeIn{
+  from{opacity:0}
+  to{opacity:1}
+}
+@keyframes modalSlideUp{
+  from{opacity:0;transform:translateY(32px) scale(0.97)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+
+/* ═══════════════ Scrollbar ═══════════════ */
+.tree::-webkit-scrollbar{width:6px}
+.tree::-webkit-scrollbar-track{background:transparent}
+.tree::-webkit-scrollbar-thumb{background:rgba(74,48,56,0.14);border-radius:3px}
+.tree::-webkit-scrollbar-thumb:hover{background:rgba(74,48,56,0.22)}
+
+/* ═══════════════ Responsive ═══════════════ */
+@media(max-width:834px){
+  .app{padding:0 16px 60px}
+  .header{margin:0 -16px 32px;padding:16px}
+  .header h1{font-size:28px}
+  .tabs{max-width:100%;border-radius:var(--r-lg);gap:4px;overflow-x:auto}
+  .tab{padding:8px 10px;font-size:12px}
+  .flow-diagram{flex-direction:column}
+  .flow-arrow{transform:rotate(90deg)}
+  .tech-grid{grid-template-columns:1fr}
+  .stats-bar{gap:8px}
+  .stat{padding:14px 20px;min-width:70px}
+  .stat .num{font-size:24px}
+  .flow-section{padding:24px}
+  .layer{padding:20px 24px}
+}
+@media(max-width:640px){
+  .header h1{font-size:24px}
+  .tab{font-size:12px;padding:6px 12px}
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="header">
+    <h1>__PROJECT_TITLE__</h1>
+    <p>__PROJECT_TAGLINE__</p>
+  </div>
+  <div class="stats-bar">__STATS__</div>
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('tree')">🌳 文件树</button>
+    <button class="tab" onclick="switchTab('flow')">🔄 数据流</button>
+    <button class="tab" onclick="switchTab('layers')">🏗️ 架构分层</button>
+    <button class="tab" onclick="switchTab('tech')">🛠️ 技术栈</button>
+    <button class="tab" onclick="switchTab('routes')">🧭 页面导航</button>
+    <button class="tab" onclick="switchTab('ability')">🌳 能力树</button>
+  </div>
+  <div id="panel-tree" class="panel active">
+    <input type="text" class="search-box" placeholder="🔍 搜索文件名或功能描述…" oninput="filterTree(this.value)">
+    <div class="tree" id="tree-container"></div>
+  </div>
+  <div id="panel-flow" class="panel">
+    <div class="flow-container">__FLOW_SECTIONS__</div>
+  </div>
+  <div id="panel-layers" class="panel">
+    <div class="layers">__LAYERS_DATA__</div>
+  </div>
+  <div id="panel-tech" class="panel">
+    <div class="tech-grid" id="tech-grid"></div>
+  </div>
+  <div id="panel-routes" class="panel">
+    __ROUTES_DATA__
+  </div>
+  <div id="panel-ability" class="panel">
+    <div class="ability-tree-container" id="ability-tree-container"></div>
+  </div>
+</div>
+<div class="modal-overlay" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modal-content"></div>
+</div>
+
+<script>
+/* ═══════════════ PROJECT DATA ═══════════════ */
+/* FILE_TREE nodes MUST include: name, type, ext?, desc, analogy, consequence, when */
+/* Example: {name:'database.ts',type:'file',ext:'ts',desc:'建表+索引定义',
+             analogy:'就像仓库平面图——画好货架编号',
+             consequence:'数据库不存在，刷新就丢、关闭就没',
+             when:'要加新表时'} */
+const FILE_TREE = __FILE_TREE_DATA__;
+const TECH_STACK = __TECH_STACK_DATA__;
+const ABILITY_TREE = __ABILITY_TREE_DATA__;
+
+/* ═══════════════ Tab Switching ═══════════════ */
+function switchTab(name){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelector(`.tab[onclick*="${name}"]`).classList.add('active');
+  document.getElementById('panel-'+name).classList.add('active');
+  if(name==='tech'&&!document.getElementById('tech-grid').childElementCount)renderTech();
+  if(name==='ability'&&!document.getElementById('ability-tree-container').childElementCount)renderAbilityTree();
+}
+
+/* ═══════════════ Tree Rendering ═══════════════ */
+function makeNode(tag, className, value){
+  const element=document.createElement(tag);
+  if(className)element.className=className;
+  if(value!==undefined && value!==null)element.textContent=String(value);
+  return element;
+}
+function appendText(element,value){element.appendChild(document.createTextNode(value==null?'':String(value)));return element}
+function renderTree(nodes,container){
+  for(const node of nodes){
+    const div=document.createElement('div');
+    div.className='tree-node';
+    div.setAttribute('data-name',node.name.toLowerCase());
+    div.setAttribute('data-desc',(node.desc||'').toLowerCase());
+    div.onclick=function(e){e.stopPropagation();openFileDetail(node)};
+    if(node.type==='folder'){
+      const hasKids=node.children&&node.children.length>0;
+      div.appendChild(makeNode('span','tree-toggle',hasKids?'▶':''));
+      div.appendChild(makeNode('span','icon folder-icon','📁'));
+      const folderName=makeNode('span','name');
+      folderName.style.fontWeight='700';folderName.style.color='var(--folder)';
+      appendText(folderName,`${node.name}/`);div.appendChild(folderName);
+    } else {
+      const spacer=makeNode('span');spacer.style.display='inline-block';spacer.style.width='16px';div.appendChild(spacer);
+      const ext=node.ext||'other';
+      const icons={tsx:'⚛️',ts:'🔷',css:'🎨',json:'📋',env:'🔑',md:'📝'};
+      div.appendChild(makeNode('span',`icon file-icon ${ext}`,icons[ext]||'📄'));
+      div.appendChild(makeNode('span','name',node.name));
+    }
+    div.appendChild(makeNode('span','desc',node.desc||''));
+    container.appendChild(div);
+    if(node.children&&node.children.length>0){
+      const cc=document.createElement('div');
+      cc.className='tree-children collapsed';
+      container.appendChild(cc);
+      div.querySelector('.tree-toggle').onclick=function(e){
+        e.stopPropagation();cc.classList.toggle('collapsed');
+        this.textContent=cc.classList.contains('collapsed')?'▶':'▼';
+      };
+      renderTree(node.children,cc);
+    }
+  }
+}
+renderTree(FILE_TREE,document.getElementById('tree-container'));
+
+/* ═══════════════ Search ═══════════════ */
+function filterTree(query){
+  const nodes=document.querySelectorAll('#tree-container .tree-node');
+  const q=query.toLowerCase().trim();
+  nodes.forEach(n=>{
+    if(!q){n.style.display='';return}
+    const name=n.getAttribute('data-name')||'';
+    const desc=n.getAttribute('data-desc')||'';
+    if(name.includes(q)||desc.includes(q)){
+      n.style.display='';
+      let p=n.parentElement;
+      while(p&&p.id!=='tree-container'){
+        if(p.classList.contains('tree-children')){p.classList.remove('collapsed');
+          const t=p.previousElementSibling?.querySelector?.('.tree-toggle');
+          if(t)t.textContent='▼';}
+        p=p.parentElement;
+      }
+    } else {n.style.display='none';}
+  });
+}
+
+/* ═══════════════ Tech Stack ═══════════════ */
+function renderTech(){
+  const grid=document.getElementById('tech-grid');grid.replaceChildren();
+  TECH_STACK.forEach(t=>{
+    const card=makeNode('div','tech-card');
+    const title=makeNode('div','tech-name');appendText(title,t.name+' ');
+    title.appendChild(makeNode('span',`tech-badge badge-${t.badge}`,t.badge));card.appendChild(title);
+    card.appendChild(makeNode('div','tech-role','📌 在项目里：'+(t.role||'')));
+    card.appendChild(makeNode('div','tech-analogy','🧸 类比：'+(t.analogy||'')));
+    card.appendChild(makeNode('div','tech-why','💡 为什么选它：'+(t.why||'')));
+    grid.appendChild(card);
+  });
+}
+
+/* ═══════════════ Ability Tree ═══════════════ */
+function renderAbilityTree(){
+  const container=document.getElementById('ability-tree-container');
+  const stored=JSON.parse(localStorage.getItem('pres_ability_progress')||'{}');
+  container.replaceChildren();
+  ABILITY_TREE.forEach((cat,ci)=>{
+    const total=cat.items.length;
+    const done=cat.items.filter(item=>stored[item.id]).length;
+    const pct=total?Math.round(done/total*100):0;
+    const badgeCls=pct===100?'ability-cat-badge':'';
+    const badgeTxt=pct===100?'✅ 已完成':`${done}/${total}`;
+    const category=makeNode('div','ability-category');
+    const header=makeNode('div','ability-cat-header');
+    header.appendChild(makeNode('span','ability-cat-name',cat.category));
+    header.appendChild(makeNode('span','ability-cat-stars','⭐'.repeat(cat.stars||0)));
+    const badge=makeNode('span',badgeCls,badgeTxt);if(pct<100){badge.style.background='rgba(200,96,122,0.08)';badge.style.color='var(--accent)'}header.appendChild(badge);category.appendChild(header);
+    cat.items.forEach(item=>{
+        const checked=!!stored[item.id];
+        const row=makeNode('div','ability-item');
+        const checkbox=makeNode('div',`ability-checkbox${checked?' checked':''}`,checked?'✓':'');
+        checkbox.title='点击标记完成/未完成';checkbox.addEventListener('click',()=>toggleAbility(item.id,checkbox));row.appendChild(checkbox);
+        row.appendChild(makeNode('span',`ability-label${checked?' done':''}`,item.label));
+        const progress=makeNode('span','ability-progress');const bar=makeNode('span','ability-bar');const fill=makeNode('span','ability-bar-fill');fill.style.width=`${checked?100:item.progress||0}%`;bar.appendChild(fill);progress.appendChild(bar);appendText(progress,`${checked?100:item.progress||0}%`);row.appendChild(progress);category.appendChild(row);
+    });
+    container.appendChild(category);
+  });
+}
+function toggleAbility(id,el){
+  const stored=JSON.parse(localStorage.getItem('pres_ability_progress')||'{}');
+  if(stored[id]){delete stored[id];el.classList.remove('checked');el.textContent='';
+    const row=el.parentElement;row.querySelector('.ability-label').classList.remove('done');
+    row.querySelector('.ability-bar-fill').style.width='0%';
+    row.querySelector('.ability-progress').childNodes[2].textContent='0%';
+  }else{stored[id]=true;el.classList.add('checked');el.textContent='✓';
+    const row=el.parentElement;row.querySelector('.ability-label').classList.add('done');
+    row.querySelector('.ability-bar-fill').style.width='100%';
+    row.querySelector('.ability-progress').childNodes[2].textContent='100%';
+  }
+  localStorage.setItem('pres_ability_progress',JSON.stringify(stored));
+  renderAbilityTree();
+}
+
+/* ═══════════════ File Detail Modal ═══════════════ */
+function openFileDetail(node){
+  const m=document.getElementById('modal');
+  const c=document.getElementById('modal-content');
+  const isFolder=node.type==='folder';
+  const extIcons={tsx:'⚛️',ts:'🔷',css:'🎨',json:'📋',env:'🔑',md:'📝'};
+  const icon=isFolder?'📁':(extIcons[node.ext]||'📄');
+  c.replaceChildren();const close=makeNode('button','modal-close','✕');close.type='button';close.addEventListener('click',closeModal);c.appendChild(close);
+  c.appendChild(makeNode('h2',null,`${icon} ${node.name}${isFolder?'/':''}`));c.appendChild(makeNode('div','file-path',isFolder?'文件夹':'文件'));c.appendChild(makeNode('div','file-summary',node.desc||'（暂无详细说明）'));
+  if(isFolder){const wrap=makeNode('div');wrap.style.marginTop='16px';const strong=makeNode('strong');strong.style.cssText='color:var(--ink);font-weight:700;font-size:14px';strong.textContent=`📦 包含 ${node.children?node.children.length:0} 个子项：`;wrap.appendChild(strong);const tags=makeNode('div');tags.style.cssText='display:flex;flex-wrap:wrap;gap:6px;margin-top:10px';(node.children||[]).forEach(child=>tags.appendChild(makeNode('span','file-tag',`${child.type==='folder'?'📁 ':''}${child.name}`)));wrap.appendChild(tags);c.appendChild(wrap)}
+  else {const meta=makeNode('div','file-meta');meta.appendChild(makeNode('span','meta-item',`📝 类型：${(node.ext||'other').toUpperCase()}`));meta.appendChild(makeNode('span','meta-item','📂 属于：__PROJECT_NAME__'));c.appendChild(meta);const box=makeNode('div');box.style.cssText='margin-top:20px;padding:20px;background:var(--canvas-parchment);border-radius:var(--r-lg);font-size:15px;color:var(--ink-muted);line-height:1.6';[['💡 生活类比',getAnalogy(node)],['⚠️ 如果改这个文件',getConsequence(node)],['✅ 什么时候改它',getWhen(node)]].forEach(([label,value],index)=>{const strong=makeNode('strong');strong.style.cssText='color:var(--ink);display:block;margin:'+ (index?'16px 0 4px':'0 0 4px');strong.textContent=label;box.appendChild(strong);appendText(box,value)});c.appendChild(box)}
+  m.classList.add('show');
+}
+function closeModal(){document.getElementById('modal').classList.remove('show')}
+
+/* ═══════════════ Read from node fields (NO keyword matching) ═══════════════ */
+function getAnalogy(node){return node.analogy||'暂无类比信息'}
+function getConsequence(node){return node.consequence||'暂无后果分析'}
+function getWhen(node){return node.when||'暂无修改指引'}
+
+/* ═══════════════ Layer → Tree Jump ═══════════════ */
+const LAYER_MAP = __LAYER_MAP__;
+function highlightFiles(layer){
+  switchTab('tree');
+  setTimeout(()=>{const q=LAYER_MAP[layer]||'';if(q)filterTree(q);},200);
+}
+
+/* ═══════════════ Keyboard ═══════════════ */
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape')closeModal();
+  if(e.ctrlKey||e.metaKey){
+    ['tree','flow','layers','tech','routes','ability'].forEach((t,i)=>{
+      if(e.key===String(i+1)){e.preventDefault();switchTab(t);}
+    });
+  }
+});
+console.log('📦 项目架构全景图已就绪 — Ctrl+1~6 切换 Tab | 搜索框过滤 | 点击文件看详情');
+</script>
+</body>
+</html>

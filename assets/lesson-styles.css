@@ -1,0 +1,320 @@
+/* ═══════════════ PRES Lesson Shared Stylesheet ═══════════════ */
+/*  All lesson HTML files link to this stylesheet to ensure    */
+/*  a consistent, beautiful course appearance.                 */
+/*  Typography: local system fonts, 4-level hierarchy, 1.75 LH. */
+/*  Colors: var(--project-*) injected by Step 0 per project.   */
+/* ═══════════════════════════════════════════════════════════ */
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  /* ── Project colors injected by Step 0; neutral warm fallbacks ── */
+  --lesson-ink:var(--project-ink,#3d2c33);
+  --lesson-ink-muted:var(--project-ink-muted,#6b5560);
+  --lesson-ink-subtle:var(--project-ink-subtle,#9a8590);
+  --lesson-bg:var(--project-bg-gradient,linear-gradient(160deg,#faf7f5 0%,#f5f0f0 100%));
+  --lesson-card:var(--project-card,rgba(255,255,255,0.72));
+  --lesson-accent:var(--project-accent,#b07080);
+  --lesson-accent-soft:var(--project-accent-soft,rgba(176,112,128,0.1));
+  --lesson-radius:18px;--lesson-shadow:0 2px 12px rgba(74,48,56,0.06);
+  --sheet-bg:var(--project-card,rgba(255,255,255,0.86));
+}
+
+body{
+  font-family:'PingFang SC','Noto Sans SC','Microsoft YaHei','Segoe UI',sans-serif;
+  background:var(--project-bg-gradient,linear-gradient(160deg,#faf7f5 0%,#f5f0f0 100%));
+  color:var(--lesson-ink);min-height:100vh;line-height:1.75;
+  font-size:17px;font-weight:500;letter-spacing:0.01em;
+  -webkit-font-smoothing:antialiased;max-width:1100px;margin:0 auto;padding:40px 32px 80px;
+}
+
+/* ═══════════════ 4-Level Heading Hierarchy ═══════════════ */
+.step-marker{
+  display:inline-block;padding:5px 16px;border-radius:9999px;
+  font-size:13px;font-weight:700;letter-spacing:0.06em;
+  background:var(--lesson-accent-soft);color:var(--lesson-accent);
+  margin-bottom:12px;
+}
+.section-title{
+  font-size:28px;font-weight:800;letter-spacing:0.04em;line-height:1.3;
+  color:var(--lesson-ink);margin:8px 0 20px;
+}
+.sub-title{
+  font-size:20px;font-weight:600;letter-spacing:0.02em;line-height:1.4;
+  color:var(--lesson-ink-muted);margin:28px 0 10px;
+}
+.body-text{font-size:17px;font-weight:500;line-height:1.75;color:var(--lesson-ink)}
+h1{font-size:36px;font-weight:800;letter-spacing:0.04em;line-height:1.3;margin:24px 0 16px;color:var(--lesson-ink)}
+h2{font-size:28px;font-weight:800;letter-spacing:0.04em;line-height:1.3;margin:36px 0 16px;color:var(--lesson-ink)}
+h3{font-size:20px;font-weight:600;letter-spacing:0.02em;line-height:1.4;margin:28px 0 10px;color:var(--lesson-ink-muted)}
+p{margin:12px 0;color:var(--lesson-ink);line-height:1.75}
+
+/* ═══════════════ Lists ═══════════════ */
+ol{list-style:none;counter-reset:lesson-step;padding-left:0;margin:16px 0}
+ol li{counter-increment:lesson-step;position:relative;padding-left:44px;margin-bottom:16px;line-height:1.75}
+ol li::before{content:counter(lesson-step)".";position:absolute;left:0;width:34px;text-align:right;font-weight:600;color:var(--lesson-accent);font-size:15px}
+ol li:last-child{margin-bottom:0}
+ul{list-style:none;padding-left:0;margin:16px 0}
+ul li{position:relative;padding-left:24px;margin-bottom:14px;line-height:1.75}
+ul li::before{content:"•";position:absolute;left:6px;color:var(--lesson-accent);font-weight:700}
+ul li:last-child{margin-bottom:0}
+
+/* ═══════════════ Code Blocks ═══════════════ */
+pre,code{font-family:'SF Mono','Cascadia Code','Fira Code',monospace;font-size:14px;letter-spacing:0}
+pre{
+  background:#2d2a2e;color:#e8d5e0;border-radius:12px;
+  padding:24px;overflow-x:auto;line-height:1.6;margin:20px 0 24px;
+}
+code{background:rgba(176,112,128,0.08);padding:2px 6px;border-radius:4px;font-size:14px}
+pre code{background:none;padding:0}
+.file-path{font-weight:600;font-family:'SF Mono',monospace;color:var(--lesson-accent);font-size:15px}
+
+/* ═══════════════ Tables ═══════════════ */
+table{width:100%;border-collapse:collapse;margin:20px 0;font-size:15px;table-layout:auto}
+th,td{padding:14px 20px;text-align:left;border-bottom:1px solid rgba(176,112,128,0.1)}
+th{font-weight:700;color:var(--lesson-accent)}
+
+/* ═══════════════ Blockquotes ═══════════════ */
+blockquote{
+  border-left:3px solid var(--lesson-accent);padding:14px 22px;margin:20px 0;
+  background:var(--lesson-accent-soft);border-radius:0 12px 12px 0;color:var(--lesson-ink-muted);
+  line-height:1.75;
+}
+.note{color:var(--lesson-ink-subtle);font-size:15px;font-weight:400;line-height:1.75}
+
+/* ═══════════════ Misc ═══════════════ */
+.lesson-divider{border:none;border-top:2px dashed rgba(176,112,128,0.15);margin:36px 0}
+.lesson-tag{display:inline-block;padding:5px 16px;border-radius:9999px;font-size:13px;font-weight:600;background:var(--lesson-accent-soft);color:var(--lesson-accent)}
+
+/* ═══════════════════════════════════════════════════════════ */
+/*  COMPONENT CLASSES — shared across all lessons             */
+/*  Apple glassmorphism + card slide-in everywhere            */
+/* ═══════════════════════════════════════════════════════════ */
+
+/* ── Glass Card (毛玻璃卡片) ── */
+.glass-card{
+  background:var(--lesson-card);
+  backdrop-filter:blur(16px);
+  -webkit-backdrop-filter:blur(16px);
+  border:1px solid rgba(255,255,255,0.55);
+  border-radius:24px;
+  padding:32px 36px;
+  margin-bottom:28px;
+  box-shadow:0 2px 16px rgba(74,48,56,0.06);
+  animation:cardSlideUp 0.5s cubic-bezier(0.25,0.1,0.25,1) both;
+}
+.glass-card:nth-child(2){animation-delay:0.05s}
+.glass-card:nth-child(3){animation-delay:0.1s}
+.glass-card:nth-child(4){animation-delay:0.15s}
+.glass-card:nth-child(5){animation-delay:0.2s}
+.glass-card:nth-child(6){animation-delay:0.25s}
+.glass-card:nth-child(7){animation-delay:0.3s}
+.glass-card:nth-child(8){animation-delay:0.35s}
+
+/* ── Lesson Hero (课程头部) ── */
+.lesson-hero{
+  text-align:center;padding:48px 24px 36px;
+}
+.lesson-hero .lesson-number{
+  display:inline-block;padding:6px 20px;border-radius:9999px;
+  font-size:13px;font-weight:700;letter-spacing:0.08em;
+  background:var(--lesson-accent-soft);color:var(--lesson-accent);
+  margin-bottom:16px;
+}
+.lesson-hero h1{
+  font-size:38px;margin:12px 0 8px;font-weight:800;
+  letter-spacing:0.04em;line-height:1.3;color:var(--lesson-ink);
+}
+.lesson-hero .ability-tagline{
+  font-size:18px;color:var(--lesson-ink-muted);font-weight:500;
+  max-width:640px;margin:0 auto 24px;line-height:1.6;
+}
+.lesson-meta{
+  display:flex;justify-content:center;gap:24px;flex-wrap:wrap;
+  font-size:14px;color:var(--lesson-ink-subtle);
+}
+.lesson-meta span{display:inline-flex;align-items:center;gap:6px}
+
+/* ── Step Header (每步的标题区) ── */
+.step-header{
+  display:flex;align-items:center;gap:14px;margin-bottom:8px;
+}
+.step-header .step-num{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:36px;height:36px;border-radius:12px;
+  background:linear-gradient(135deg,var(--lesson-accent),rgba(176,112,128,0.8));
+  color:#fff;font-size:16px;font-weight:800;flex-shrink:0;
+}
+.step-header .step-label{
+  font-size:13px;font-weight:700;letter-spacing:0.06em;
+  color:var(--lesson-accent);text-transform:uppercase;
+}
+.step-title{
+  font-size:26px;font-weight:800;letter-spacing:0.03em;line-height:1.3;
+  color:var(--lesson-ink);margin:4px 0 16px;
+}
+
+/* ── Mission Quote (使命引用) ── */
+.mission-quote{
+  background:linear-gradient(135deg,rgba(176,112,128,0.06),rgba(180,130,120,0.04));
+  border-left:4px solid var(--lesson-accent);border-radius:0 16px 16px 0;
+  padding:20px 28px;margin:20px 0;font-size:17px;font-weight:600;
+  color:var(--lesson-ink);line-height:1.7;
+}
+
+/* ── ASCII Diagram (架构图/流程图暗色容器) ── */
+.ascii-diagram{
+  background:#2d2a2e;color:#e8d5e0;border-radius:12px;
+  padding:20px 24px;font-family:'Cascadia Code','Fira Code','Consolas','Monaco',monospace;
+  font-size:12px;line-height:1.45;overflow-x:auto;white-space:pre;
+  margin:16px 0;border:1px solid rgba(176,112,128,0.18);
+}
+.ascii-diagram.light{
+  background:#faf7f5;color:var(--lesson-ink);
+  border:1px solid rgba(176,112,128,0.15);
+}
+
+/* ── Compare Grid (左右对比) ── */
+.compare-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0;
+}
+.compare-grid .bad-col{
+  background:rgba(200,96,122,0.06);border:1px solid rgba(200,96,122,0.18);
+  border-radius:16px;padding:20px 24px;
+}
+.compare-grid .good-col{
+  background:rgba(128,192,168,0.08);border:1px solid rgba(128,192,168,0.22);
+  border-radius:16px;padding:20px 24px;
+}
+.compare-grid h4{font-size:15px;font-weight:700;margin:0 0 8px;}
+
+/* ── Recognition Cards (代码识别三选一卡片) ── */
+.recognition-options{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+  gap:16px;margin:16px 0;
+}
+.recognition-card{
+  border-radius:18px;padding:24px;
+  border:2px solid rgba(176,112,128,0.12);
+  background:rgba(255,255,255,0.5);
+}
+.recognition-card h4{margin:0 0 12px;font-size:15px;font-weight:700;color:var(--lesson-ink)}
+
+/* ── Transfer Table (能力迁移表格) ── */
+.transfer-table{
+  width:100%;border-collapse:separate;border-spacing:0;
+  margin:16px 0 28px;border-radius:16px;overflow:hidden;
+  border:1px solid rgba(176,112,128,0.12);
+}
+.transfer-table th{
+  background:rgba(176,112,128,0.08);padding:14px 20px;
+  font-size:13px;font-weight:700;letter-spacing:0.04em;
+  color:var(--lesson-accent);text-align:left;
+}
+.transfer-table td{
+  padding:14px 20px;font-size:14px;
+  border-top:1px solid rgba(176,112,128,0.08);
+  color:var(--lesson-ink);
+}
+
+/* ── Timeline (灾难时间线) ── */
+.timeline{
+  position:relative;padding-left:24px;
+  border-left:2px solid rgba(176,112,128,0.2);margin:16px 0;
+}
+.timeline .tl-item{
+  position:relative;margin-bottom:16px;padding-left:20px;
+}
+.timeline .tl-item::before{
+  content:'';position:absolute;left:-31px;top:6px;
+  width:12px;height:12px;border-radius:50%;
+  background:var(--lesson-accent);border:3px solid #fff;
+  box-shadow:0 0 0 1px rgba(176,112,128,0.3);
+}
+
+/* ── Tech Card (技术卡片) ── */
+.tech-card{
+  background:var(--lesson-card);border:1px solid rgba(176,112,128,0.15);
+  border-radius:16px;padding:20px 24px;margin:16px 0;
+  box-shadow:0 4px 20px rgba(74,48,56,0.06);
+}
+.tech-card h4{margin-top:0;display:flex;align-items:center;gap:8px}
+.tech-card .badge{
+  display:inline-block;padding:3px 12px;border-radius:999px;
+  font-size:11px;font-weight:600;
+  background:var(--lesson-accent-soft);color:var(--lesson-accent);
+}
+
+/* ── Output Demo (运行输出演示，暗终端风格) ── */
+.output-demo{
+  background:#1e1e1e;color:#d4d4d4;border-radius:12px;
+  padding:16px 20px;margin:16px 0;
+  font-family:'Cascadia Code','Consolas',monospace;
+  font-size:13px;line-height:1.6;
+}
+.output-demo .cmd{color:#569cd6}
+.output-demo .think{color:#6a9955}
+.output-demo .result{color:#ce9178}
+
+/* ── Code Radar Badge ── */
+.code-radar-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:4px 12px;border-radius:9999px;
+  font-size:12px;font-weight:700;letter-spacing:0.04em;
+  background:rgba(196,164,112,0.14);color:#8a6d40;
+}
+
+/* ── Footer ── */
+.lesson-footer{
+  text-align:center;padding:32px 0 8px;
+  color:var(--lesson-ink-subtle);font-size:13px;
+}
+
+/* ── Mobile bottom sheet ── */
+.mobile-sheet{display:none}
+@media (max-width:640px){
+  .mobile-sheet{
+    display:block;position:fixed;z-index:20;left:12px;right:12px;bottom:12px;
+    padding:10px 14px calc(14px + env(safe-area-inset-bottom));
+    background:var(--sheet-bg);backdrop-filter:blur(22px) saturate(180%);
+    -webkit-backdrop-filter:blur(22px) saturate(180%);
+    border:1px solid rgba(255,255,255,.68);border-radius:24px;
+    box-shadow:0 14px 40px rgba(74,48,56,.18);
+    transform:translateY(calc(100% - 46px));transition:transform .28s ease;
+  }
+  .mobile-sheet[data-open="true"]{transform:translateY(0)}
+  .sheet-handle{display:block;width:42px;height:5px;margin:0 auto 10px;border:0;border-radius:99px;background:var(--lesson-ink-subtle);opacity:.55;cursor:pointer}
+  .sheet-content{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .mobile-sheet [data-sheet]{min-height:42px}
+  .sheet-content button{border:0;border-radius:12px;background:var(--lesson-accent-soft);color:var(--lesson-ink);font:600 14px inherit;cursor:pointer}
+  .sheet-content button:focus-visible,.sheet-handle:focus-visible{outline:3px solid var(--lesson-accent);outline-offset:2px}
+}
+@media (prefers-reduced-motion:reduce){
+  .glass-card,.mobile-sheet{animation:none;transition:none}
+}
+
+/* ═══════════════ Animations ═══════════════ */
+@keyframes cardSlideUp{
+  from{opacity:0;transform:translateY(24px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@keyframes fadeSlideIn{
+  from{opacity:0;transform:translateY(8px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@keyframes fadeIn{
+  from{opacity:0}to{opacity:1}
+}
+
+/* ═══════════════ Responsive ═══════════════ */
+@media(max-width:720px){
+  .compare-grid{grid-template-columns:1fr}
+  .lesson-hero h1{font-size:28px}
+  body{padding:24px 16px 60px}
+}
+@media(max-width:640px){
+  body{padding:20px 16px 60px;font-size:16px;line-height:1.7}
+  h1{font-size:28px}h2{font-size:24px}.section-title{font-size:24px}
+  .glass-card{padding:22px}
+  pre{padding:18px}
+}
